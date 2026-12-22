@@ -1,0 +1,38 @@
+name: Android Split Tester
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_personas:
+        description: 'Comma-separated list of Android personas'
+        required: true
+        default: 'anna,malik'
+      ios_personas:
+        description: 'Comma-separated list of iOS personas'
+        required: true
+        default: 'none'
+
+jobs:
+  android-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download app splits
+        run: |
+          curl -L ${{ secrets.APP_SPLITS_URL }} -o app_splits.zip
+      
+      - name: Extract and install APKs
+        run: |
+          mkdir -p /tmp/app
+          unzip -o app_splits.zip -d /tmp/app
+          cd /tmp/app
+          # Install all APKs from the split set together
+          adb install-multiple -r *.apk
+      
+      - name: Run Android tests
+        run: |
+          # Run instrumentation tests or other test commands
+          echo "Running Android tests..."
+      
+      - name: Collect results
+        run: |
+          bash scripts/collect.sh
