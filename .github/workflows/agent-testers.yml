@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Download app splits
         run: |
-          curl -L ${{ secrets.APP_SPLITS_URL }} -o app_splits.zip
+          curl -L https://github.com/Saif-Cipher/android-split-test/releases/download/v1.0/app_splits.zip -o app_splits.zip
       
       - name: Extract and install APKs
         run: |
