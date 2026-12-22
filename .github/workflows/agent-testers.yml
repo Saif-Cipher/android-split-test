@@ -20,15 +20,23 @@ jobs:
         run: |
           curl -L https://github.com/Saif-Cipher/android-split-test/releases/download/v1.0/app_splits.zip -o app_splits.zip
       
-      - name: Extract and install APKs
+      - name: Extract APKs
         run: |
           sudo apt-get update
           sudo apt-get install -y android-tools-adb
           mkdir -p /tmp/app
           unzip -o app_splits.zip -d /tmp/app
-          cd /tmp/app
-          # Install all APKs from the split set together
-          adb install-multiple -r *.apk
+      
+      - name: Run Android tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          script: |
+            adb devices
+            cd /tmp/app
+            adb install-multiple -r *.apk
+            adb shell pm list packages | grep -i astertrek || echo "package not found"
       
       - name: Run Android tests
         run: |
